@@ -1,0 +1,17 @@
+{
+  "routes": [
+    { "path": "/", "title": "MilikiTech — Lipa Mdogo for E-Bikes, Laptops & More" },
+    { "path": "/catalog", "title": "MilikiTech — Catalog" },
+    { "path": "/bikes", "title": "MilikiTech — E-bikes" },
+    { "path": "/laptops", "title": "MilikiTech — Laptops" },
+    { "path": "/iphones", "title": "MilikiTech — iPhones" },
+    { "path": "/freezers", "title": "MilikiTech — Deep Freezers" },
+    { "path": "/parts", "title": "MilikiTech — Batteries & Spares" },
+    { "path": "/financing", "title": "MilikiTech — Lipa Mdogo Mdogo" },
+    { "path": "/delivery", "title": "MilikiTech — Nationwide Delivery" },
+    { "path": "/trust", "title": "MilikiTech — Trust Centre" },
+    { "path": "/apply", "title": "MilikiTech — Start an Application" },
+    { "path": "/admin", "title": "MilikiTech — Admin Workspace", "protected": true },
+    { "path": "/portal", "title": "MilikiTech — Customer Portal", "protected": true }
+  ]
+}

@@ -1,36 +1,46 @@
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import { toast } from "sonner";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { loginErrorMessage } from "./const";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
+import Admin from "./pages/Admin";
+import Portal from "./pages/Portal";
 
-// NOTE: About pages
-// - When the app has many pages, lazy-load them instead of importing each one above:
-//   `const Foo = lazy(() => import("./pages/Foo"))`, and wrap `<Switch>` in `<Suspense>`
-// - A page imported above is fetched on every load, and Preview requests each source file
-//   separately, so the number of requests grows with the number of pages
+function RouteLanding({ section, category }: { section?: string; category?: "all" | "ebike" | "laptop" | "iphone" | "deep_freezer" | "battery" }) {
+  useLayoutEffect(() => {
+    if (!section) return;
+    const target = document.getElementById(section);
+    target?.scrollIntoView({ block: "start" });
+  }, [section]);
+  return <Home initialCategory={category} />;
+}
 
 function Router() {
-  // make sure to consider if you need authentication for certain routes
   return (
     <Switch>
-      <Route path={"/"} component={Home} />
-      <Route path={"/404"} component={NotFound} />
-      {/* Final fallback route */}
+      <Route path="/"><Home /></Route>
+      <Route path="/bikes"><RouteLanding section="catalog" category="ebike" /></Route>
+      <Route path="/catalog"><RouteLanding section="catalog" /></Route>
+      <Route path="/laptops"><RouteLanding section="catalog" category="laptop" /></Route>
+      <Route path="/iphones"><RouteLanding section="catalog" category="iphone" /></Route>
+      <Route path="/freezers"><RouteLanding section="catalog" category="deep_freezer" /></Route>
+      <Route path="/parts"><RouteLanding section="catalog" category="battery" /></Route>
+      <Route path="/financing"><RouteLanding section="plan-builder" /></Route>
+      <Route path="/delivery"><RouteLanding section="trust" /></Route>
+      <Route path="/trust"><RouteLanding section="trust" /></Route>
+      <Route path="/apply"><RouteLanding section="plan-builder" /></Route>
+      <Route path="/admin"><Admin /></Route>
+      <Route path="/portal"><Portal /></Route>
+      <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>
   );
 }
-
-// NOTE: About Theme
-// - First choose a default theme according to your design style (dark or light bg), than change color palette in index.css
-//   to keep consistent foreground/background color across components
-// - If you want to make theme switchable, pass `switchable` ThemeProvider and use `useTheme` hook
 
 function App() {
   useEffect(() => {
@@ -40,10 +50,7 @@ function App() {
 
   return (
     <ErrorBoundary>
-      <ThemeProvider
-        defaultTheme="light"
-        // switchable
-      >
+      <ThemeProvider defaultTheme="light">
         <TooltipProvider>
           <Toaster />
           <Router />

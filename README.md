@@ -1,14 +1,32 @@
 # MilikiTech — Own Your Ride
 
-React / Express / tRPC / Drizzle starter, adapted from the Sandbox web-db-user template.
+MilikiTech is a premium Kenyan multi-category retail storefront built around a transparent **Lipa Mdogo Mdogo** journey. The current slice is focused on the highest-impact conversion moment: let a rider see the cash price, deposit, term, weekly/monthly repayment, delivery treatment, total cost of credit, total payable and all-in APR before asking for a deposit.
 
-- `pnpm dev`: development server; honors `PORT` (default 3000).
-- `pnpm build` / `pnpm start`: build and serve `dist/index.js` and `dist/public/`.
-- `pnpm db:migrate`: apply checked-in migrations. `pnpm db:push`: generate and apply new schema changes.
-- `pnpm check` / `pnpm test`: types and application tests.
+## What is included
 
-Start with the Webdev skill's default-template guide. Platform login, storage, payments and service contracts live in its shared references; read the relevant capability before extending its helper.
+The public landing experience lives at `/` with stable entry points at `/catalog`, `/bikes`, `/laptops`, `/iphones`, `/freezers`, `/parts`, `/financing`, `/delivery`, `/trust` and `/apply`. The page includes a compact retail hero, search, sticky category tabs, 4:3 real-photo slots, 15 illustrative products across five categories, full ledger cards, a responsive plan builder, county delivery selection and approve-first trust messaging.
 
-`server/_core/publicConfig.ts` exposes only named public runtime values. Private keys stay server-side. The platform serves managed `/manus-storage/` assets; the application does not register a second proxy.
+Financing math is kept in `client/src/lib/financingEngine.ts` as a deterministic category-aware reducing-balance helper. It enforces the KES 6,500 e-bike floor, KES 4,500 laptop floor, scaled admin fees and monthly-IRR all-in APR. The current sample rules and product values are intentionally illustrative and must be replaced with verified launch configuration before customer use.
 
-Platform configuration is readable and editable through `webdev.config`. Default settings are initial values, not enforced constraints. The agent may modify the files, commands and configuration or follow the flexible guide for another stack.
+## Development
+
+```bash
+pnpm install
+pnpm dev
+```
+
+The managed Webdev project uses port 3000. TypeScript checks and the full test suite can be run with:
+
+```bash
+pnpm check
+pnpm test
+pnpm build
+```
+
+The route manifest is served at `/manus-routes.json` and is kept in `client/public/manus-routes.json`.
+
+## Before launch
+
+Replace illustrative prices, financing brackets, APRs, admin fees, delivery fees, legal entity details, Paybill/Till information, pilot counts and customer-support contacts with approved configuration. The next product layer should add server-side quote recomputation, the 47-county delivery engine, secure KYC/M-Pesa uploads, offer generation, Paybill matching, PDI upload and the customer portal described in `requirements.md`.
+
+The visual system and extension points are documented in `architecture.md`. The product requirements record is in `requirements.md`.
