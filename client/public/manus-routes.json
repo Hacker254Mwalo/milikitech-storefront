@@ -11,6 +11,10 @@
     { "path": "/delivery", "title": "MilikiTech — Nationwide Delivery" },
     { "path": "/trust", "title": "MilikiTech — Trust Centre" },
     { "path": "/apply", "title": "MilikiTech — Start an Application" },
+    { "path": "/signup", "title": "MilikiTech — Create Account" },
+    { "path": "/login", "title": "MilikiTech — Sign In" },
+    { "path": "/forgot-password", "title": "MilikiTech — Reset Password" },
+    { "path": "/account/password", "title": "MilikiTech — Change Password", "protected": true },
     { "path": "/admin", "title": "MilikiTech — Admin Workspace", "protected": true },
     { "path": "/portal", "title": "MilikiTech — Customer Portal", "protected": true }
   ]

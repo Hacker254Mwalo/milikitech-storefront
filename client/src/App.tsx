@@ -10,6 +10,9 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
 import Admin from "./pages/Admin";
 import Portal from "./pages/Portal";
+import { ForgotPassword, Login, Signup } from "./pages/Auth";
+import Apply from "./pages/Apply";
+import Password from "./pages/Password";
 
 function RouteLanding({ section, category }: { section?: string; category?: "all" | "ebike" | "laptop" | "iphone" | "deep_freezer" | "battery" }) {
   useLayoutEffect(() => {
@@ -33,7 +36,11 @@ function Router() {
       <Route path="/financing"><RouteLanding section="plan-builder" /></Route>
       <Route path="/delivery"><RouteLanding section="trust" /></Route>
       <Route path="/trust"><RouteLanding section="trust" /></Route>
-      <Route path="/apply"><RouteLanding section="plan-builder" /></Route>
+      <Route path="/apply"><Apply /></Route>
+      <Route path="/signup"><Signup /></Route>
+      <Route path="/login"><Login /></Route>
+      <Route path="/forgot-password"><ForgotPassword /></Route>
+      <Route path="/account/password"><Password /></Route>
       <Route path="/admin"><Admin /></Route>
       <Route path="/portal"><Portal /></Route>
       <Route path="/404" component={NotFound} />

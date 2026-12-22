@@ -7,6 +7,7 @@ import { publicPlatformScript } from "./publicConfig";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
+import { allowAuthAttempt, normalizeKenyanPhone, supabaseAdmin } from "./supabase";
 
 async function startServer() {
   const app = express();
@@ -24,6 +25,26 @@ async function startServer() {
   app.use(express.json({ limit: "50mb" }));
   app.use(express.urlencoded({ limit: "50mb", extended: true }));
   app.get("/api/health", (_req, res) => res.json({ status: "ok" }));
+  app.post("/api/auth/phone-login", async (req, res) => {
+    const phone = normalizeKenyanPhone(typeof req.body?.phone === "string" ? req.body.phone : "");
+    const password = typeof req.body?.password === "string" ? req.body.password : "";
+    const key = `${req.ip ?? "unknown"}:${phone ?? String(req.body?.phone ?? "").slice(0, 80)}`;
+    if (!allowAuthAttempt(key) || !phone || !password || !supabaseAdmin) {
+      return res.status(401).json({ error: "Invalid login credentials" });
+    }
+    try {
+      const { data: profile } = await supabaseAdmin.from("profiles").select("id").eq("phone_e164", phone).maybeSingle();
+      if (!profile?.id) return res.status(401).json({ error: "Invalid login credentials" });
+      const { data: authUser } = await supabaseAdmin.auth.admin.getUserById(profile.id);
+      const email = authUser.user?.email;
+      if (!email) return res.status(401).json({ error: "Invalid login credentials" });
+      const { data, error } = await supabaseAdmin.auth.signInWithPassword({ email, password });
+      if (error || !data.session) return res.status(401).json({ error: "Invalid login credentials" });
+      return res.json({ session: data.session });
+    } catch {
+      return res.status(401).json({ error: "Invalid login credentials" });
+    }
+  });
   app.get("/api/platform/config.js", (_req, res) => {
     res.set("Cache-Control", "no-store").type("application/javascript").send(publicPlatformScript());
   });

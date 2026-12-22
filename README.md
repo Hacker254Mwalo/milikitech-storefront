@@ -1,32 +1,54 @@
 # MilikiTech — Own Your Ride
 
-MilikiTech is a premium Kenyan multi-category retail storefront built around a transparent **Lipa Mdogo Mdogo** journey. The current slice is focused on the highest-impact conversion moment: let a rider see the cash price, deposit, term, weekly/monthly repayment, delivery treatment, total cost of credit, total payable and all-in APR before asking for a deposit.
+MilikiTech is a Kenyan multi-category retail storefront for transparent **Lipa Mdogo Mdogo** plans across e-bikes, laptops, iPhones, deep freezers and batteries/spares. The storefront shows cash price, deposit, term, repayment, total payable and all-in APR before a customer applies.
 
-## What is included
+## Included
 
-The public landing experience lives at `/` with stable entry points at `/catalog`, `/bikes`, `/laptops`, `/iphones`, `/freezers`, `/parts`, `/financing`, `/delivery`, `/trust` and `/apply`. The page includes a compact retail hero, search, sticky category tabs, 4:3 real-photo slots, 15 illustrative products across five categories, full ledger cards, a responsive plan builder, county delivery selection and approve-first trust messaging.
+Public routes include `/`, `/catalog`, `/bikes`, `/laptops`, `/iphones`, `/freezers`, `/parts`, `/financing`, `/delivery`, `/trust` and `/apply`. Account routes include `/signup`, `/login`, `/forgot-password`, `/account/password` and `/portal`. `/admin` is restricted to Supabase `staff` or `admin` profiles.
 
-Financing math is kept in `client/src/lib/financingEngine.ts` as a deterministic category-aware reducing-balance helper. It enforces the KES 6,500 e-bike floor, KES 4,500 laptop floor, scaled admin fees and monthly-IRR all-in APR. The current sample rules and product values are intentionally illustrative and must be replaced with verified launch configuration before customer use.
+The account layer uses Supabase Auth, normalized Kenyan phone numbers, profile completion, password recovery, optional Google OAuth, application persistence and RLS-backed customer records. Signup always creates a customer profile through the database trigger. Staff/admin roles must be assigned through a controlled server/service-role operation; they are never accepted from browser input.
 
 ## Development
 
 ```bash
 pnpm install
 pnpm dev
-```
-
-The managed Webdev project uses port 3000. TypeScript checks and the full test suite can be run with:
-
-```bash
 pnpm check
 pnpm test
 pnpm build
 ```
 
-The route manifest is served at `/manus-routes.json` and is kept in `client/public/manus-routes.json`.
+The managed Webdev project uses port 3000. The route manifest is served at `/manus-routes.json`.
 
-## Before launch
+## Supabase setup
 
-Replace illustrative prices, financing brackets, APRs, admin fees, delivery fees, legal entity details, Paybill/Till information, pilot counts and customer-support contacts with approved configuration. The next product layer should add server-side quote recomputation, the 47-county delivery engine, secure KYC/M-Pesa uploads, offer generation, Paybill matching, PDI upload and the customer portal described in `requirements.md`.
+1. Create a Supabase project and run `supabase/migrations/0001_milikitech_accounts.sql` in the SQL editor or through Supabase migrations.
+2. Configure Auth > URL Configuration with the production Vercel URL and the local preview URL.
+3. Enable Email provider. Email confirmation may be enabled for production; if enabled, change signup UX to show a confirmation state before redirecting to the portal.
+4. For Google OAuth, enable the Google provider and add the Supabase callback URL shown in Auth > Providers. Add the same callback/production site to the Google Cloud OAuth client. The application redirect used after sign-in is `${SITE_URL}/portal`.
+5. Keep `kyc-documents` and `pdi-media` private if created. Store object paths, validate type/size server-side and issue short-lived signed URLs only. Never expose the service role key in browser code.
+6. Assign staff/admin roles only from a trusted server-side admin operation. Do not update roles from the customer client.
 
-The visual system and extension points are documented in `architecture.md`. The product requirements record is in `requirements.md`.
+Required browser variables:
+
+```env
+VITE_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+VITE_SUPABASE_ANON_KEY=YOUR_ANON_KEY
+```
+
+Required server variables for phone login:
+
+```env
+SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=YOUR_SERVICE_ROLE_KEY
+```
+
+The service-role key is server-only and must never be prefixed with `VITE_`, committed, or placed in a public Vercel variable.
+
+## Vercel setup
+
+Import the private GitHub repository, select the project root, use the existing package manager/build configuration, and add the four Supabase variables above. Set the production domain in Supabase Auth URL Configuration. Deploy a preview first, verify `/signup`, `/login`, `/portal`, `/apply` and `/admin`, then promote to production. Add the production URL and any preview URL used for OAuth redirects.
+
+## Launch checklist
+
+Replace all `[REPLACE BEFORE LAUNCH]` configuration tokens with approved product, financing, delivery, legal, Paybill/Till and support details. Confirm all 47 county delivery rules, stock images, terms, privacy notice, KYC retention policy and payment reconciliation before taking deposits. The financing helper remains deterministic in `client/src/lib/financingEngine.ts`; production applications should additionally recompute and validate quotes in a trusted server endpoint.

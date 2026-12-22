@@ -1,4 +1,4 @@
-import { useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import {
   ArrowRight,
   BatteryCharging,
@@ -20,9 +20,11 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { calculateFinancing, type ProductCategory } from "@/lib/financingEngine";
+import { supabase } from "@/lib/supabase";
+import { Link } from "wouter";
 
 type Category = "all" | ProductCategory;
-type Product = {
+export type Product = {
   name: string;
   category: ProductCategory;
   label: string;
@@ -42,7 +44,7 @@ const categories: { key: Category; label: string }[] = [
   { key: "battery", label: "Batteries & Spares" },
 ];
 
-const products: Product[] = [
+export const products: Product[] = [
   { name: "City Lite 250W", category: "ebike", label: "E-Bike", cash: 65000, tag: "From KES 6,500 deposit", specs: "250W · 45 km flat range · 240V charge", photoLabel: "E-BIKE / CITY LITE", warranty: "12-month asset warranty" },
   { name: "Urban Commuter", category: "ebike", label: "E-Bike", cash: 70000, tag: "Easy city ownership", specs: "250W · 50 km flat range · 240V charge", photoLabel: "E-BIKE / URBAN", warranty: "12-month asset warranty" },
   { name: "Everyday Cargo / Range", category: "ebike", label: "E-Bike", cash: 95000, tag: "Cargo + Commute", specs: "350W · 55 km flat range · rear rack", photoLabel: "E-BIKE / CARGO", warranty: "12-month asset warranty" },
@@ -114,16 +116,18 @@ function PlanBuilder({ initialProduct, county, onCountyChange }: { initialProduc
 }
 
 export default function Home({ initialCategory = "all" }: { initialCategory?: Category }) {
+  const [accountName, setAccountName] = useState<string | null>(null);
+  useEffect(() => { const client = supabase; if (!client) return; client.auth.getUser().then(({ data }) => setAccountName(data.user?.user_metadata?.full_name?.split(" ")[0] ?? null)); }, []);
   const [category, setCategory] = useState<Category>(initialCategory);
   const [query, setQuery] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const [planProduct, setPlanProduct] = useState(products[0]);
   const [county, setCounty] = useState("Nairobi");
   const filtered = products.filter((product) => (category === "all" || product.category === category) && `${product.name} ${product.label} ${product.specs}`.toLowerCase().includes(query.toLowerCase()));
-  const onPlan = (product: Product) => { setPlanProduct(product); document.querySelector("#plan-builder")?.scrollIntoView({ behavior: "smooth" }); };
+  const onPlan = (product: Product) => { setPlanProduct(product); localStorage.setItem("miliki:selected-product", JSON.stringify(product)); document.querySelector("#plan-builder")?.scrollIntoView({ behavior: "smooth" }); };
   return <div className="storefront" id="top">
     <div className="utility-bar">Delivering to all 47 Kenyan counties <span>·</span> 10% min deposit <span>·</span> 0% early-payoff fee</div>
-    <header className="store-header"><div className="container store-header-inner"><Wordmark /><nav className={menuOpen ? "nav-open" : ""}><a href="#catalog">Shop</a><a href="#plan-builder">Lipa Mdogo</a><a href="#trust">How approval works</a></nav><div className="header-icons"><button aria-label="Cart" onClick={() => toast("Your financing cart is ready for products you choose.")}><ShoppingCart size={18} /></button><button aria-label="Account portal" onClick={() => toast("Portal access will be available after you save a plan.")}><CircleUserRound size={18} /></button><button className="menu-toggle" aria-label="Menu" onClick={() => setMenuOpen((value) => !value)}>{menuOpen ? <X size={20} /> : <Menu size={20} />}</button></div></div></header>
+    <header className="store-header"><div className="container store-header-inner"><Wordmark /><nav className={menuOpen ? "nav-open" : ""}><a href="#catalog">Shop</a><a href="#plan-builder">Lipa Mdogo</a><a href="#trust">How approval works</a></nav><div className="header-icons"><button aria-label="Cart" onClick={() => toast("Your financing cart is ready for products you choose.")}><ShoppingCart size={18} /></button><Link aria-label="Account portal" className="account-link" href={accountName ? "/portal" : "/login"}><CircleUserRound size={18} /> <span>{accountName ?? "Sign in"}</span></Link><button className="menu-toggle" aria-label="Menu" onClick={() => setMenuOpen((value) => !value)}>{menuOpen ? <X size={20} /> : <Menu size={20} />}</button></div></div></header>
     <main>
       <section className="retail-hero"><div className="container retail-hero-inner"><div><div className="hero-kicker"><Zap size={14} /> Kenya-wide asset store</div><h1>Own it on <span>Lipa Mdogo Mdogo.</span></h1><p>E-bikes from KES 6,500 deposit, laptops from KES 4,500, plus iPhones, deep freezers & spares—delivered nationwide.</p><div className="hero-search"><Search size={17} /><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search e-bike, laptop, iPhone, freezer, battery..." aria-label="Search products" /></div><div className="hero-actions"><a className="button button-primary" href="#catalog">Browse Lipa Mdogo <ArrowRight size={16} /></a><a className="approval-link" href="#trust">How Approval Works</a></div></div><div className="hero-side"><div><b>100%</b><span>of products<br />Lipa Mdogo eligible</span></div><div><b>47</b><span>counties<br />served</span></div><div><b>0%</b><span>early-payoff<br />fee</span></div></div></div></section>
       <section className="category-strip" id="catalog"><div className="container category-strip-inner">{categories.map((item) => <button key={item.key} className={category === item.key ? "active" : ""} onClick={() => setCategory(item.key)}>{item.label}</button>)}</div></section>
