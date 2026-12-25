@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import {
   ArrowRight,
-  BatteryCharging,
   Bike,
   Check,
   ChevronDown,
@@ -13,7 +12,6 @@ import {
   ShoppingCart,
   ShieldCheck,
   Smartphone,
-  Snowflake,
   Truck,
   X,
   Zap,
@@ -40,8 +38,7 @@ const categories: { key: Category; label: string }[] = [
   { key: "ebike", label: "E-Bikes" },
   { key: "laptop", label: "Laptops" },
   { key: "iphone", label: "iPhones" },
-  { key: "deep_freezer", label: "Deep Freezers" },
-  { key: "battery", label: "Batteries & Spares" },
+  { key: "galaxy", label: "Galaxy" },
 ];
 
 export const products: Product[] = [
@@ -52,14 +49,10 @@ export const products: Product[] = [
   { name: "ThinkPad / Business 14\"", category: "laptop", label: "Laptop", cash: 38000, tag: "Min KES 4,500 deposit", specs: "Core i5 · 8GB / 256GB · Grade A refurb", photoLabel: "LAPTOP / THINKPAD", warranty: "6-month hardware warranty" },
   { name: "Core Business 14\"", category: "laptop", label: "Laptop", cash: 45000, tag: "Min KES 4,500 deposit", specs: "Core i5 · 16GB / 256GB · backlit keyboard", photoLabel: "LAPTOP / BUSINESS", warranty: "6-month hardware warranty" },
   { name: "Creator Pro 15\"", category: "laptop", label: "Laptop", cash: 75000, tag: "For heavier work", specs: "Core i7 · 16GB / 512GB · 15.6\" display", photoLabel: "LAPTOP / CREATOR", warranty: "6-month hardware warranty" },
-  { name: "iPhone 12 128GB Unlocked", category: "iphone", label: "iPhone", cash: 48000, tag: "Unlocked", specs: "128GB · Battery health checked · Face ID", photoLabel: "IPHONE / 12", warranty: "6-month device warranty" },
+  { name: "iPhone 12 128GB Unlocked", category: "iphone", label: "iPhone", cash: 48000, tag: "10% min deposit", specs: "128GB · Battery health checked · Face ID", photoLabel: "IPHONE / 12", warranty: "6-month device warranty" },
   { name: "iPhone 13 128GB Unlocked", category: "iphone", label: "iPhone", cash: 68000, tag: "Popular", specs: "128GB · Battery health checked · Face ID", photoLabel: "IPHONE / 13", warranty: "6-month device warranty" },
-  { name: "200L Chest Deep Freezer", category: "deep_freezer", label: "Deep Freezer", cash: 42000, tag: "For home or shop", specs: "200L · 100W rated · KPLC cost shown at checkout", photoLabel: "FREEZER / 200L", warranty: "12-month appliance warranty" },
-  { name: "300L Commercial Chest Freezer", category: "deep_freezer", label: "Deep Freezer", cash: 58000, tag: "For daily stock", specs: "300L · 150W rated · KPLC cost shown at checkout", photoLabel: "FREEZER / 300L", warranty: "12-month appliance warranty" },
-  { name: "48V 15Ah E-Bike Spare Battery", category: "battery", label: "Battery", cash: 28000, tag: "Standalone 6 months", specs: "48V / 15Ah · verified fit · serial logged", photoLabel: "BATTERY / 48V", warranty: "6-month battery warranty" },
-  { name: "Smart Fast Charger", category: "micro_part", label: "Spare", cash: 6500, tag: "Bundle or add-on", specs: "Fast charge · 240V wall input · verified fit", photoLabel: "SPARE / CHARGER", warranty: "90-day parts warranty" },
-  { name: "Commuter Helmet", category: "micro_part", label: "Accessory", cash: 3500, tag: "Bundle or add-on", specs: "Adjustable fit · commuter shell · safety liner", photoLabel: "ACCESSORY / HELMET", warranty: "Replacement support" },
-  { name: "Heavy-Duty U-Lock", category: "micro_part", label: "Accessory", cash: 4000, tag: "Bundle or add-on", specs: "Hardened steel · key pair · commuter size", photoLabel: "ACCESSORY / U-LOCK", warranty: "Replacement support" },
+  { name: "Samsung Galaxy A-Series", category: "galaxy", label: "Samsung Galaxy", cash: 35000, tag: "[REPLACE BEFORE LAUNCH]", specs: "Mid-range A-Series · dual SIM · illustrative SKU", photoLabel: "GALAXY / A-SERIES", warranty: "6-month device warranty" },
+  { name: "Samsung Galaxy S-Series", category: "galaxy", label: "Samsung Galaxy", cash: 85000, tag: "[REPLACE BEFORE LAUNCH]", specs: "Flagship S-Series · 5G · illustrative SKU", photoLabel: "GALAXY / S-SERIES", warranty: "6-month device warranty" },
 ];
 
 const counties = ["Nairobi", "Mombasa", "Kisumu", "Nakuru", "Uasin Gishu", "Nyeri", "Any county"];
@@ -75,7 +68,7 @@ function Wordmark() {
 }
 
 function ProductIllustration({ product }: { product: Product }) {
-  const icon = product.category === "ebike" ? <Bike size={74} strokeWidth={1.35} /> : product.category === "laptop" ? <Laptop size={70} strokeWidth={1.35} /> : product.category === "iphone" ? <Smartphone size={64} strokeWidth={1.35} /> : product.category === "deep_freezer" ? <Snowflake size={68} strokeWidth={1.25} /> : <BatteryCharging size={66} strokeWidth={1.35} />;
+  const icon = product.category === "ebike" ? <Bike size={74} strokeWidth={1.35} /> : product.category === "laptop" ? <Laptop size={70} strokeWidth={1.35} /> : <Smartphone size={64} strokeWidth={1.35} />;
   return <div className="product-illustration" aria-hidden="true"><span className="illustration-glow" />{icon}<i className="illustration-shadow" /></div>;
 }
 
@@ -101,7 +94,7 @@ function Ledger({ product }: { product: Product }) {
 function ProductCard({ product, onPlan }: { product: Product; onPlan: (product: Product) => void }) {
   return <article className="retail-card">
     <div className="retail-card-media"><PhotoSlot product={product} /><span className="retail-tag">{product.tag}</span></div>
-    <div className="retail-card-body"><div className="retail-card-meta"><span>{product.label}</span></div><h3>{product.name}</h3><p>{product.specs}</p><Ledger product={product} /><small className="card-warranty">12-mo warranty · Delivers to all 47 counties</small><div className="retail-actions"><button className="retail-cta" onClick={() => onPlan(product)}>Build Lipa Mdogo Plan <ArrowRight size={15} /></button><button className="cart-cta" aria-label={`Add ${product.name} to financing cart`} onClick={() => toast.success("Added to financing cart", { description: `${product.name} can share one Lipa Mdogo plan with spares.` })}><ShoppingCart size={16} /></button></div></div>
+    <div className="retail-card-body"><div className="retail-card-meta"><span>{product.label}</span></div><h3>{product.name}</h3><p>{product.specs}</p><Ledger product={product} /><small className="card-warranty">12-mo warranty · Delivers to all 47 counties</small><small className="compliance-note">Cap 507 · Reg 59 disclosure</small><div className="retail-actions"><button className="retail-cta" onClick={() => onPlan(product)}>Build Lipa Mdogo Plan <ArrowRight size={15} /></button><button className="cart-cta" aria-label={`Add ${product.name} to financing cart`} onClick={() => toast.success("Added to financing cart", { description: `${product.name} can share one Lipa Mdogo plan with approved parts.` })}><ShoppingCart size={16} /></button></div></div>
   </article>;
 }
 
@@ -129,13 +122,13 @@ export default function Home({ initialCategory = "all" }: { initialCategory?: Ca
     <div className="utility-bar">Delivering to all 47 Kenyan counties <span>·</span> 10% min deposit <span>·</span> 0% early-payoff fee</div>
     <header className="store-header"><div className="container store-header-inner"><Wordmark /><nav className={menuOpen ? "nav-open" : ""}><a href="#catalog">Shop</a><a href="#plan-builder">Lipa Mdogo</a><a href="#trust">How approval works</a></nav><div className="header-icons"><button aria-label="Cart" onClick={() => toast("Your financing cart is ready for products you choose.")}><ShoppingCart size={18} /></button><Link aria-label="Account portal" className="account-link" href={accountName ? "/portal" : "/login"}><CircleUserRound size={18} /> <span>{accountName ?? "Sign in"}</span></Link><button className="menu-toggle" aria-label="Menu" onClick={() => setMenuOpen((value) => !value)}>{menuOpen ? <X size={20} /> : <Menu size={20} />}</button></div></div></header>
     <main>
-      <section className="retail-hero"><div className="container retail-hero-inner"><div><div className="hero-kicker"><Zap size={14} /> Kenya-wide asset store</div><h1>Own it on<br /><span>Lipa Mdogo Mdogo.</span></h1><p>E-bikes from KES 6,500 deposit, laptops from KES 4,500, plus iPhones, deep freezers & spares—delivered nationwide.</p><div className="hero-search"><Search size={17} /><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search e-bike, laptop, iPhone, freezer, battery..." aria-label="Search products" /></div><div className="hero-actions"><a className="button button-primary" href="#catalog">Browse Lipa Mdogo <ArrowRight size={16} /></a><a className="approval-link" href="#trust">How Approval Works</a></div></div><div className="hero-side"><div><b>100%</b><span>of products<br />Lipa Mdogo eligible</span></div><div><b>47</b><span>counties<br />served</span></div><div><b>0%</b><span>early-payoff<br />fee</span></div></div></div></section>
+      <section className="retail-hero"><div className="container retail-hero-inner"><div><div className="hero-kicker"><Zap size={14} /> Kenya-wide asset store</div><h1>Own it on<br /><span>Lipa Mdogo Mdogo.</span></h1><p>E-bikes from KES 6,500 deposit, laptops from KES 4,500, plus iPhones & Samsung Galaxy—delivered to all 47 counties.</p><div className="hero-search"><Search size={17} /><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search e-bike, laptop, iPhone, Galaxy..." aria-label="Search products" /></div><div className="hero-actions"><a className="button button-primary" href="#catalog">Browse Lipa Mdogo <ArrowRight size={16} /></a><a className="approval-link" href="#trust">How Approval Works</a></div></div><div className="hero-side"><div><b>100%</b><span>of products<br />Lipa Mdogo eligible</span></div><div><b>47</b><span>counties<br />served</span></div><div><b>0%</b><span>early-payoff<br />fee</span></div></div></div></section>
       <section className="category-strip" id="catalog"><div className="container category-strip-inner">{categories.map((item) => <button key={item.key} className={category === item.key ? "active" : ""} onClick={() => setCategory(item.key)}>{item.label}</button>)}</div></section>
       <div className="county-strip"><div className="container county-strip-inner"><div className="county-picker"><Truck size={15} /><span>Delivering to: <strong>{county} <small>({county === "Nairobi" ? "Zone 1" : "Zone 2/3"})</small></strong></span><select value={county} onChange={(e) => setCounty(e.target.value)} aria-label="Change delivery county">{counties.map((item) => <option key={item}>{item}</option>)}</select><ChevronDown size={14} /></div></div></div>
-      <section className="catalog-section"><div className="container"><div className="catalog-heading"><div><span className="section-kicker">The store</span><h2>Everything you need.<br /><span>One clear plan.</span></h2></div><span className="catalog-count">{filtered.length} products · pricing shown upfront</span></div><div className="retail-grid">{filtered.map((product) => <ProductCard key={product.name} product={product} onPlan={onPlan} />)}</div>{filtered.length === 0 && <div className="empty-state">No products match that search. Try “laptop”, “battery” or “freezer”.</div>}</div></section>
+      <section className="catalog-section"><div className="container"><div className="catalog-heading"><div><span className="section-kicker">The store</span><h2>Everything you need.<br /><span>One clear plan.</span></h2></div><span className="catalog-count">{filtered.length} products · pricing shown upfront</span></div><div className="retail-grid">{filtered.map((product) => <ProductCard key={product.name} product={product} onPlan={onPlan} />)}</div>{filtered.length === 0 && <div className="empty-state">No products match that search. Try “laptop”, “Galaxy” or “iPhone”.</div>}</div></section>
       <PlanBuilder initialProduct={planProduct} county={county} onCountyChange={setCounty} />
-      <section className="trust-section" id="trust" ><div className="container trust-grid-new"><div><span className="section-kicker"><ShieldCheck size={14} /> Approval & asset protection</span><h2>Buy like there is<br /><span>a record of it.</span></h2><p>We show the contract, verify the payment channel and document the exact asset before dispatch. No payment gatekeeping through WhatsApp.</p></div><div className="trust-points"><div><b>01 / Approve first</b><span>Application and M-Pesa review happens before any deposit request.</span></div><div><b>02 / Serial-numbered PDI</b><span>Frame, battery serial or IMEI is filmed with the date and your application reference before shipping.</span></div><div><b>03 / 48-hour shield</b><span>Unboxing transit damage is reported within 48 hours with a clear resolution path.</span></div><div><b>04 / Ethical recovery</b><span>Zero surprise locking. Never power off a moving e-bike or a deep freezer holding stock. Full serial/IMEI logging is on the signed contract.</span></div></div></div><div className="container cohort-line"><span>BUILT FOR KENYA</span><span>Human support from application to delivery</span></div></section>
+      <section className="trust-section" id="trust" ><div className="container trust-grid-new"><div><span className="section-kicker"><ShieldCheck size={14} /> Approval & asset protection</span><h2>Buy like there is<br /><span>a record of it.</span></h2><p>We show the contract, verify the payment channel and document the exact asset before dispatch. No payment gatekeeping through WhatsApp.</p></div><div className="trust-points"><div><b>01 / Approve first</b><span>Application and M-Pesa review happens before any deposit request.</span></div><div><b>02 / Serial-numbered PDI</b><span>Frame, battery serial or IMEI is filmed with the date and your application reference before shipping.</span></div><div><b>03 / 48-hour shield</b><span>Unboxing transit damage is reported within 48 hours with a clear resolution path.</span></div><div><b>04 / Ethical recovery</b><span>Zero surprise locking. Never disable an active device or interfere with an asset holding stock. Full serial/IMEI logging is on the signed contract.</span></div></div></div><div className="container cohort-line"><span>BUILT FOR KENYA</span><span>Human support from application to delivery</span></div></section>
     </main>
-    <footer className="store-footer"><div className="container store-footer-inner"><Wordmark /><span>Nationwide mobility and household assets, with the numbers in the open.</span><div><a href="#catalog">Shop</a><a href="#plan-builder">Financing</a><a href="#trust">Trust</a></div></div><div className="container footer-legal">Pricing, delivery and eligibility are confirmed before your application is submitted. · Kenya · hello@milikitech.co.ke</div></footer>
+    <footer className="store-footer"><div className="container store-footer-inner"><Wordmark /><span>Nationwide mobility and household assets, with the numbers in the open. <Link href="/parts-request">Need a replacement battery, charger, screen or part? Request it through your account.</Link></span><div><a href="#catalog">Shop</a><a href="#plan-builder">Financing</a><a href="#trust">Trust</a></div></div><div className="container footer-legal">Pricing, delivery and eligibility are confirmed before your application is submitted. · Kenya · hello@milikitech.co.ke</div></footer>
   </div>;
 }

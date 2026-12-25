@@ -1,13 +1,11 @@
-export type ProductCategory = "ebike" | "laptop" | "iphone" | "deep_freezer" | "battery" | "micro_part";
+export type ProductCategory = "ebike" | "laptop" | "iphone" | "galaxy";
 export type Cadence = "monthly" | "biweekly" | "weekly";
 
 export const CATEGORY_MIN_DEPOSIT_KES: Record<ProductCategory, number> = {
   ebike: 6500,
   laptop: 4500,
   iphone: 0,
-  deep_freezer: 0,
-  battery: 0,
-  micro_part: 0,
+  galaxy: 0,
 };
 
 export type FinancingInput = {
