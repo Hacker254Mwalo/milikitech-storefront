@@ -16,6 +16,7 @@ import Password from "./pages/Password";
 import PartsRequest from "./pages/PartsRequest";
 import PartThread from "./pages/PartThread";
 import Shop from "./pages/Shop";
+import Cart from "./pages/Cart";
 import ProductDetails from "./pages/ProductDetails";
 import type { ProductCategory } from "@/lib/financingEngine";
 
@@ -33,6 +34,7 @@ function Router() {
     <Switch>
       <Route path="/"><Home /></Route>
       <Route path="/shop"><Shop /></Route>
+      <Route path="/cart"><Cart /></Route>
       <Route path="/product/:slug"><ProductDetails /></Route>
       <Route path="/bikes"><RouteLanding section="catalog" category="ebike" /></Route>
       <Route path="/catalog"><RouteLanding section="catalog" /></Route>
