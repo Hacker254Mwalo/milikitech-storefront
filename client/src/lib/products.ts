@@ -53,14 +53,24 @@ export function stockLabel(status: StockStatus) {
 }
 
 const productSelect = "id,slug,name,category,brand,condition,description,cash_price_kes,minimum_deposit_percent,minimum_deposit_kes,stock_status,stock_quantity,specs,image_url,gallery_images,cloudinary_public_id,active";
+const productListSelect = "id,slug,name,category,brand,condition,description,cash_price_kes,minimum_deposit_percent,minimum_deposit_kes,stock_status,stock_quantity,image_url,active";
+const productListCache = new Map<string, { expiresAt: number; promise: Promise<{ data: Product[]; error: unknown }> }>();
 
 export async function fetchProducts(filters?: { category?: "all" | CatalogCategory; stockStatus?: "all" | StockStatus }) {
   if (!supabase) return { data: [] as Product[], error: new Error("Supabase is not configured") };
-  let query = supabase.from("products").select(productSelect).eq("active", true).order("created_at", { ascending: false });
-  if (filters?.category && filters.category !== "all") query = query.eq("category", filters.category);
-  if (filters?.stockStatus && filters.stockStatus !== "all") query = query.eq("stock_status", filters.stockStatus);
-  const result = await query;
-  return { data: (result.data ?? []) as Product[], error: result.error };
+  const key = JSON.stringify(filters ?? {});
+  const cached = productListCache.get(key);
+  if (cached && cached.expiresAt > Date.now()) return cached.promise;
+  const promise = (async () => {
+    let query = supabase.from("products").select(productListSelect).eq("active", true).order("created_at", { ascending: false });
+    if (filters?.category && filters.category !== "all") query = query.eq("category", filters.category);
+    if (filters?.stockStatus && filters.stockStatus !== "all") query = query.eq("stock_status", filters.stockStatus);
+    const result = await query;
+    const data = (result.data ?? []).map((product) => ({ ...product, specs: {}, gallery_images: [], cloudinary_public_id: null })) as Product[];
+    return { data, error: result.error };
+  })();
+  productListCache.set(key, { expiresAt: Date.now() + 30_000, promise });
+  return promise;
 }
 
 export async function fetchProductBySlug(slug: string) {

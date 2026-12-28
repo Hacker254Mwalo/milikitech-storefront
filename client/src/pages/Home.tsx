@@ -21,7 +21,7 @@ function StockBadge({ product }: { product: Product }) {
 }
 
 export function PhotoSlot({ product }: { product: Product }) {
-  if (product.image_url) return <div className={`photo-slot photo-${product.category}`}><img src={product.image_url} alt={product.name} loading="lazy" /><span className="photo-caption">{categoryLabel(product.category)}</span><i className="preview-watermark" aria-hidden="true">MILIKITECH · PRODUCT PREVIEW</i><span className="catalog-seal"><ShieldCheck size={11} /> Catalog record</span></div>;
+  if (product.image_url) return <div className={`photo-slot photo-${product.category}`}><img src={product.image_url} alt={product.name} loading="lazy" decoding="async" fetchPriority="low" /><span className="photo-caption">{categoryLabel(product.category)}</span><i className="preview-watermark" aria-hidden="true">MILIKITECH · PRODUCT PREVIEW</i><span className="catalog-seal"><ShieldCheck size={11} /> Catalog record</span></div>;
   const icon = product.category === "ebike" ? <Bike size={74} strokeWidth={1.35} /> : product.category === "laptop" ? <Laptop size={70} strokeWidth={1.35} /> : product.category === "playstation" ? <Gamepad2 size={66} strokeWidth={1.35} /> : <Smartphone size={64} strokeWidth={1.35} />;
   return <div className={`photo-slot photo-${product.category}`} aria-label={`${product.name} product image pending`}><div className="product-illustration"><span className="illustration-glow" />{icon}<i className="illustration-shadow" /></div><span>{product.name}</span><small>PHOTO COMING SOON</small></div>;
 }
