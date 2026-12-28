@@ -1,5 +1,37 @@
 export type ProductCategory = "ebike" | "laptop" | "iphone" | "galaxy" | "playstation";
-export type Cadence = "monthly" | "biweekly" | "weekly";
+export type Cadence = "daily" | "weekly" | "biweekly" | "monthly";
+
+export const FINANCING_CADENCES: Array<{ value: Cadence; label: string }> = [
+  { value: "daily", label: "Daily" },
+  { value: "weekly", label: "Weekly" },
+  { value: "biweekly", label: "Every 2 weeks" },
+  { value: "monthly", label: "Monthly" },
+];
+
+export const GRACE_PERIOD_HOURS = 48;
+export const FLAT_LATE_FEE_KES = 250;
+
+export type DurationRule = {
+  minimumDepositPercent: number;
+  maximumDepositPercent: number;
+  months: number;
+  label: string;
+};
+
+export const DEPOSIT_DURATION_RULES: DurationRule[] = [
+  { minimumDepositPercent: 10, maximumDepositPercent: 19, months: 18, label: "10–19% deposit · longer 18-month plan" },
+  { minimumDepositPercent: 20, maximumDepositPercent: 29, months: 12, label: "20–29% deposit · standard 12-month plan" },
+  { minimumDepositPercent: 30, maximumDepositPercent: 100, months: 6, label: "30%+ deposit · shorter 6-month plan" },
+];
+
+export function durationForDepositPercent(depositPercent: number) {
+  const rule = DEPOSIT_DURATION_RULES.find((item) => depositPercent >= item.minimumDepositPercent && depositPercent <= item.maximumDepositPercent);
+  return rule?.months ?? 18;
+}
+
+export function durationRuleForDepositPercent(depositPercent: number) {
+  return DEPOSIT_DURATION_RULES.find((item) => depositPercent >= item.minimumDepositPercent && depositPercent <= item.maximumDepositPercent) ?? DEPOSIT_DURATION_RULES[0];
+}
 
 export const CATEGORY_MIN_DEPOSIT_KES: Record<ProductCategory, number> = {
   ebike: 6500,
@@ -54,6 +86,7 @@ function payment(principal: number, monthlyRate: number, months: number) {
 }
 
 function cadenceDivisor(cadence: Cadence) {
+  if (cadence === "daily") return 365 / 12;
   if (cadence === "weekly") return 52 / 12;
   if (cadence === "biweekly") return 26 / 12;
   return 1;
