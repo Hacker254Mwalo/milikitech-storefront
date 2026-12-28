@@ -10,7 +10,8 @@ function explainAuthError(message: string, fallback: string) {
   if (normalized.includes("rate limit") || normalized.includes("too many")) return "Too many attempts. Please wait a few minutes and try again.";
   if (normalized.includes("password")) return "Supabase rejected this password. Use at least 8 characters with a capital letter, number and symbol.";
   if (normalized.includes("redirect") || normalized.includes("url")) return "This site is not yet approved in the account security settings. Please contact MilikiTech support.";
-  return fallback;
+  const safeMessage = message.replace(/https?:\/\/\S+/gi, "[link hidden]").replace(/Bearer\s+\S+/gi, "[token hidden]").trim();
+  return safeMessage ? `${fallback} (${safeMessage})` : fallback;
 }
 
 function AuthShell({ children, title, subtitle }: { children: React.ReactNode; title: string; subtitle: string }) {
