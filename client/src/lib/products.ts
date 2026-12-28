@@ -3,19 +3,25 @@ import type { ProductCategory } from "@/lib/financingEngine";
 
 export type CatalogCategory = ProductCategory | "playstation";
 export type StockStatus = "ready_to_dispatch" | "prep_on_order" | "out_of_stock";
+export type ProductCondition = "Brand New" | "Certified Grade-A" | "Ex-UK Grade A";
+export type GalleryImage = { url: string; label: string; caption: string };
 
 export type Product = {
   id: string;
   slug: string;
   name: string;
   category: CatalogCategory;
+  brand: string;
+  condition: ProductCondition;
   description: string;
   cash_price_kes: number;
   minimum_deposit_percent: number;
   minimum_deposit_kes: number;
   stock_status: StockStatus;
   stock_quantity: number;
+  specs: Record<string, string>;
   image_url: string | null;
+  gallery_images: GalleryImage[];
   cloudinary_public_id: string | null;
   active: boolean;
 };
@@ -46,16 +52,11 @@ export function stockLabel(status: StockStatus) {
   return "Out of Stock";
 }
 
-export async function fetchProducts(filters?: {
-  category?: "all" | CatalogCategory;
-  stockStatus?: "all" | StockStatus;
-}) {
+const productSelect = "id,slug,name,category,brand,condition,description,cash_price_kes,minimum_deposit_percent,minimum_deposit_kes,stock_status,stock_quantity,specs,image_url,gallery_images,cloudinary_public_id,active";
+
+export async function fetchProducts(filters?: { category?: "all" | CatalogCategory; stockStatus?: "all" | StockStatus }) {
   if (!supabase) return { data: [] as Product[], error: new Error("Supabase is not configured") };
-  let query = supabase
-    .from("products")
-    .select("id,slug,name,category,description,cash_price_kes,minimum_deposit_percent,minimum_deposit_kes,stock_status,stock_quantity,image_url,cloudinary_public_id,active")
-    .eq("active", true)
-    .order("created_at", { ascending: false });
+  let query = supabase.from("products").select(productSelect).eq("active", true).order("created_at", { ascending: false });
   if (filters?.category && filters.category !== "all") query = query.eq("category", filters.category);
   if (filters?.stockStatus && filters.stockStatus !== "all") query = query.eq("stock_status", filters.stockStatus);
   const result = await query;
@@ -64,11 +65,6 @@ export async function fetchProducts(filters?: {
 
 export async function fetchProductBySlug(slug: string) {
   if (!supabase) return { data: null as Product | null, error: new Error("Supabase is not configured") };
-  const result = await supabase
-    .from("products")
-    .select("id,slug,name,category,description,cash_price_kes,minimum_deposit_percent,minimum_deposit_kes,stock_status,stock_quantity,image_url,cloudinary_public_id,active")
-    .eq("slug", slug)
-    .eq("active", true)
-    .maybeSingle();
+  const result = await supabase.from("products").select(productSelect).eq("slug", slug).eq("active", true).maybeSingle();
   return { data: (result.data ?? null) as Product | null, error: result.error };
 }
