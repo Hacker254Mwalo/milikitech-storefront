@@ -4,14 +4,13 @@ import { Link, useLocation } from "wouter";
 import { isValidEmail, normalizeKenyanPhone, supabase, supabaseConfigured } from "@/lib/supabase";
 
 function explainAuthError(message: string, fallback: string) {
-  const normalized = message.toLowerCase();
-  if (normalized.includes("already registered") || normalized.includes("already exists") || normalized.includes("user already")) return "This email is already registered. Sign in instead or use Forgot password.";
-  if (normalized.includes("invalid api key") || normalized.includes("project not found") || normalized.includes("failed to fetch")) return "Account service is temporarily unavailable. Please refresh and try again; if it continues, contact MilikiTech support.";
-  if (normalized.includes("rate limit") || normalized.includes("too many")) return "Too many attempts. Please wait a few minutes and try again.";
-  if (normalized.includes("password")) return "Supabase rejected this password. Use at least 8 characters with a capital letter, number and symbol.";
-  if (normalized.includes("redirect") || normalized.includes("url")) return "This site is not yet approved in the account security settings. Please contact MilikiTech support.";
-  const safeMessage = message.replace(/https?:\/\/\S+/gi, "[link hidden]").replace(/Bearer\s+\S+/gi, "[token hidden]").trim();
-  return safeMessage ? `${fallback} (${safeMessage})` : fallback;
+	const normalized = message.toLowerCase();
+	if (normalized.includes("already registered") || normalized.includes("already exists") || normalized.includes("user already")) return "This email is already registered. Sign in instead or use Forgot password.";
+	if (normalized.includes("invalid api key") || normalized.includes("project not found") || normalized.includes("failed to fetch")) return "Account service is temporarily unavailable. Please refresh and try again; if it continues, contact MilikiTech support.";
+	if (normalized.includes("rate limit") || normalized.includes("too many")) return "Too many attempts. Please wait a few minutes and try again.";
+	if (normalized.includes("password")) return "Supabase rejected this password. Use at least 8 characters with a capital letter, number and symbol.";
+	if (normalized.includes("redirect") || normalized.includes("url")) return "This site is not yet approved in the account security settings. Please contact MilikiTech support.";
+	return fallback;
 }
 
 function AuthShell({ children, title, subtitle }: { children: React.ReactNode; title: string; subtitle: string }) {
