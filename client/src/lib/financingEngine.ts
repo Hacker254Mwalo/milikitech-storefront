@@ -1,4 +1,4 @@
-export type ProductCategory = "ebike" | "laptop" | "iphone" | "galaxy";
+export type ProductCategory = "ebike" | "laptop" | "iphone" | "galaxy" | "playstation";
 export type Cadence = "monthly" | "biweekly" | "weekly";
 
 export const CATEGORY_MIN_DEPOSIT_KES: Record<ProductCategory, number> = {
@@ -6,6 +6,7 @@ export const CATEGORY_MIN_DEPOSIT_KES: Record<ProductCategory, number> = {
   laptop: 4500,
   iphone: 0,
   galaxy: 0,
+  playstation: 0,
 };
 
 export type FinancingInput = {

@@ -15,8 +15,11 @@ import Apply from "./pages/Apply";
 import Password from "./pages/Password";
 import PartsRequest from "./pages/PartsRequest";
 import PartThread from "./pages/PartThread";
+import Shop from "./pages/Shop";
+import ProductDetails from "./pages/ProductDetails";
+import type { ProductCategory } from "@/lib/financingEngine";
 
-function RouteLanding({ section, category }: { section?: string; category?: "all" | "ebike" | "laptop" | "iphone" | "galaxy" }) {
+function RouteLanding({ section, category }: { section?: string; category?: "all" | ProductCategory }) {
   useLayoutEffect(() => {
     if (!section) return;
     const target = document.getElementById(section);
@@ -29,11 +32,14 @@ function Router() {
   return (
     <Switch>
       <Route path="/"><Home /></Route>
+      <Route path="/shop"><Shop /></Route>
+      <Route path="/product/:slug"><ProductDetails /></Route>
       <Route path="/bikes"><RouteLanding section="catalog" category="ebike" /></Route>
       <Route path="/catalog"><RouteLanding section="catalog" /></Route>
       <Route path="/laptops"><RouteLanding section="catalog" category="laptop" /></Route>
       <Route path="/iphones"><RouteLanding section="catalog" category="iphone" /></Route>
       <Route path="/galaxy"><RouteLanding section="catalog" category="galaxy" /></Route>
+      <Route path="/playstations"><RouteLanding section="catalog" category="playstation" /></Route>
       <Route path="/parts-request"><PartsRequest /></Route>
       <Route path="/portal/parts/:id"><PartThread /></Route>
       <Route path="/financing"><RouteLanding section="plan-builder" /></Route>
