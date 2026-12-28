@@ -1,7 +1,9 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
-const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+// These are public browser values protected by Supabase RLS. The fallback keeps
+// the static Vercel deployment functional if project env injection is delayed.
+const url = (import.meta.env.VITE_SUPABASE_URL as string | undefined) ?? "https://phlgayxlklkcjbezvlqm.supabase.co";
+const anonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined) ?? "sb_publishable_AOQf2QD-5iSDFrUHSrEAeA_equm-mbb";
 
 export const supabaseConfigured = Boolean(url && anonKey);
 export const supabase: SupabaseClient | null = supabaseConfigured ? createClient(url!, anonKey!, {
