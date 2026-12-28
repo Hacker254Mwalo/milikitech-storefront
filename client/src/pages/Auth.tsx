@@ -3,6 +3,16 @@ import { Eye, EyeOff, LockKeyhole, Mail, Phone, ShieldCheck, UserRound } from "l
 import { Link, useLocation } from "wouter";
 import { isValidEmail, normalizeKenyanPhone, supabase, supabaseConfigured } from "@/lib/supabase";
 
+function explainAuthError(message: string, fallback: string) {
+  const normalized = message.toLowerCase();
+  if (normalized.includes("already registered") || normalized.includes("already exists") || normalized.includes("user already")) return "This email is already registered. Sign in instead or use Forgot password.";
+  if (normalized.includes("invalid api key") || normalized.includes("project not found") || normalized.includes("failed to fetch")) return "Account service is temporarily unavailable. Please refresh and try again; if it continues, contact MilikiTech support.";
+  if (normalized.includes("rate limit") || normalized.includes("too many")) return "Too many attempts. Please wait a few minutes and try again.";
+  if (normalized.includes("password")) return "Supabase rejected this password. Use at least 8 characters with a capital letter, number and symbol.";
+  if (normalized.includes("redirect") || normalized.includes("url")) return "This site is not yet approved in the account security settings. Please contact MilikiTech support.";
+  return fallback;
+}
+
 function AuthShell({ children, title, subtitle }: { children: React.ReactNode; title: string; subtitle: string }) {
   return <main className="auth-page"><div className="auth-card"><Link href="/" className="auth-brand">MilikiTech</Link><div className="auth-heading"><ShieldCheck size={22} /><div><h1>{title}</h1><p>{subtitle}</p></div></div>{children}</div></main>;
 }
@@ -29,7 +39,7 @@ export function Signup() {
     setBusy(true);
     const { data: signUpData, error: signUpError } = await supabase.auth.signUp({ email: form.email.trim().toLowerCase(), password: form.password, options: { data: { full_name: form.name.trim(), phone_e164: phone } } });
     setBusy(false);
-    if (signUpError) return setError(signUpError.message.includes("already") ? "Unable to create this account. Check the details or sign in instead." : "We could not create your account. Please try again.");
+    if (signUpError) return setError(explainAuthError(signUpError.message, "We could not create your account. Please check your details and try again."));
     if (!signUpData.session) return setError("Account created. Check your email to confirm the account, then sign in to continue.");
     navigate(next);
   };

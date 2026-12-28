@@ -1,7 +1,9 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 const url = process.env.SUPABASE_URL;
-const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+// Prefer the correctly named variable, while supporting the legacy typo already
+// present in the first Vercel configuration during the rename transition.
+const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPBASE_SERVICE_ROLE_KEY;
 
 export const supabaseConfigured = Boolean(url && serviceKey);
 export const supabaseAdmin: SupabaseClient | null = supabaseConfigured ? createClient(url!, serviceKey!, {
